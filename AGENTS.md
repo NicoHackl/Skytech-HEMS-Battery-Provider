@@ -84,12 +84,15 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
 
 | Zweck | Befehl |
 |---|---|
-| Abhängigkeiten installieren | `uv sync` |
-| Tests | `pytest` |
-| Linting / Formatierung | `ruff check .` |
+| Abhängigkeiten installieren | `UV_PYTHON_DOWNLOADS=never uv sync --frozen --python 3.13` |
+| Tests | `uv run --frozen pytest -q` |
+| Linting / Formatierung | `uv run --frozen ruff check .` |
 | Build | Kein lokaler Build-Schritt — Validierung läuft als CI (`.github/workflows/hassfest.yml`, `hacs.yml`), siehe [docs/git-workflow.md](docs/git-workflow.md) |
 
-Vor jedem Commit müssen Tests und Linting fehlerfrei durchlaufen.
+Vor jedem Commit läuft `bash scripts/check.sh` fehlerfrei durch. Der Einstieg liest Installation,
+Linting und Tests aus dieser Tabelle; Skytech X prüft das Repo mit genau diesem Befehl. Die Befehle
+installieren nichts systemweit: uv legt `.venv/` mit einem vorhandenen Python 3.13 nach `uv.lock` an
+und lädt keinen Interpreter nach.
 
 ## Wo steht was
 

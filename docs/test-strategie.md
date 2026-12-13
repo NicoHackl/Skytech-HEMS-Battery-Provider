@@ -3,6 +3,7 @@
 ## Befehle
 
 ```bash
+bash scripts/check.sh  # Installation, Linting und alle Tests nach der Tabelle in AGENTS.md
 uv sync             # zieht u. a. pytest-homeassistant-custom-component (den echten HA-Testkern)
 pytest              # alle Tests
 pytest <pfad>       # gezielt eine Datei
