@@ -10,11 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Python 3.13 einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - name: uv installieren
         uses: astral-sh/setup-uv@v3
-      - name: Abhängigkeiten installieren
-        run: uv sync
-      - name: Linting
-        run: uv run ruff check .
-      - name: Tests
-        run: uv run pytest
+      # Einzige Befehlsquelle ist die Tabelle „Befehle“ in AGENTS.md (Regel 15).
+      - name: Vollständige Prüfung
+        run: bash scripts/check.sh

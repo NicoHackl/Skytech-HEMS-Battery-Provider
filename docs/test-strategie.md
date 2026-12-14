@@ -10,8 +10,10 @@ pytest <pfad>       # gezielt eine Datei
 ruff check .              # Linting und Formatprüfung
 ```
 
-`pytest` und `ruff check .` müssen vor jedem Commit fehlerfrei durchlaufen — siehe
-[git-workflow.md](git-workflow.md). `uv sync` ist bei einer HA-Integration nicht optional leicht:
+Vor jedem Push läuft die vollständige Prüfung `bash scripts/check.sh` fehlerfrei durch, und die CI
+(`.github/workflows/test.yml`) führt genau diesen Befehl aus (eiserne Regel 15) — siehe
+[git-workflow.md](git-workflow.md). Einzelne `pytest`-Aufrufe dienen nur zum gezielten Nachstellen.
+`uv sync` ist bei einer HA-Integration nicht optional leicht:
 `custom_components/battery_bridge/__init__.py` importiert Home Assistant auf Modulebene wie jede
 Integration — sobald ein Test auch nur ein Blatt unter `custom_components.battery_bridge.*`
 importiert, zieht das den kompletten HA-Core mit. `pytest-homeassistant-custom-component` gehört
