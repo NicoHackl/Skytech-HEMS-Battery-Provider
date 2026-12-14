@@ -49,3 +49,7 @@ Vor dem ersten Commit lesen: [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Lizenz
 
 [MIT](LICENSE)
+
+## Unterstützen
+
+Gefällt dir das Projekt? [Spendier mir einen Kaffee](https://buymeacoffee.com/nicohackl).
