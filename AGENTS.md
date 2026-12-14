@@ -178,6 +178,7 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
 
 | Zweck | Befehl |
 |---|---|
+| Fallback bei Actions-Ausfall | `scripts/ci-fallback.sh --reason "Actions-Kontingent aufgebraucht"` |
 | Abhängigkeiten installieren | `UV_PYTHON_DOWNLOADS=never uv sync --frozen --python 3.13` |
 | Tests | `uv run --frozen pytest -q` |
 | Linting / Formatierung | `uv run --frozen ruff check .` |
@@ -186,7 +187,25 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
 Vor jedem Commit läuft `bash scripts/check.sh` fehlerfrei durch. Der Einstieg liest Installation,
 Linting und Tests aus dieser Tabelle; Skytech X prüft das Repo mit genau diesem Befehl. Die Befehle
 installieren nichts systemweit: uv legt `.venv/` mit einem vorhandenen Python 3.13 nach `uv.lock` an
-und lädt keinen Interpreter nach.
+und lädt keinen Interpreter nach. Die CI ruft denselben Einstieg `bash scripts/check.sh` auf
+(Regel 15).
+
+<!-- vorlage:basis:pruefung:start -->
+### Prüfung durch Skytech X
+
+Skytech X prüft jedes Repo mit genau einem Befehl: `bash scripts/check.sh` — diese Norm gilt
+für alle Projekte, eigene Prüfskripte daneben werden nicht aufgerufen.
+
+- **Umgebung:** abgeschotteter Benutzer `_skytechcheck`, `CI=1`, eigenes `HOME`,
+  `PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`, Netzzugriff ja,
+  **keine Geheimnisse**. Tests, die Zugangsdaten brauchen, überspringen sich ohne sie.
+- **Zeitlimit:** 30 Minuten für Installation, Linting und Tests zusammen.
+- **Befehle nur in der Tabelle oben pflegen** — nicht im Skript, nicht in der Prüfung selbst.
+- **Nie systemweit installieren:** Python mit uv
+  (`UV_PYTHON_DOWNLOADS=never uv sync --frozen --python 3.13`, danach `uv run --frozen …`) oder mit
+  eigenem venv (`python3.12 -m venv .venv && .venv/bin/pip install …`). `.venv/` steht in
+  `.gitignore`. Den Interpreter liefert die Prüfumgebung; geladen wird keiner.
+<!-- vorlage:basis:pruefung:end -->
 
 ## Wo steht was
 
