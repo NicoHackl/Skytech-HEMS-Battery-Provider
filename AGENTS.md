@@ -160,6 +160,20 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
   (implementiert / Grenze / Entwurf) wird gepflegt. Ist die Gegenstelle nicht ausgecheckt oder
   unklar: fragen, nicht raten.
 
+<!-- vorlage:profil:home-assistant:start -->
+### Profil home-assistant
+
+- Für Oberflächen mit Home-Assistant-Bezug gilt die ausdrücklich gewählte Home-Assistant-Designsprache mit Markenakzent #18BCF2. Eine andere Projektzuordnung wird nicht geraten.
+- Integration, Add-on und Frontendkarte sind unterschiedliche Produktarten. Den vorhandenen jeweils eigenen Versions-/Veröffentlichungsweg verwenden; neue Store- oder Releaseaktionen nicht aus einem Regelprofil ableiten.
+<!-- vorlage:profil:home-assistant:end -->
+
+<!-- vorlage:profil:python:start -->
+### Profil python
+
+- Python-Version, Abhängigkeiten und Prüfbefehle kommen aus der gebundenen Projektkonfiguration. Bestehende virtuelle Umgebung und festgelegten Prüfeinstieg verwenden; keine Paketinstallation aus Regeltexten ausführen.
+- Fehlerfälle und beobachtbare Zustandsübergänge mit den vorhandenen Testwerkzeugen prüfen; echte Anbieter-/Betriebsaufrufe von synthetischen Tests unterscheiden.
+<!-- vorlage:profil:python:end -->
+
 ## Befehle
 
 | Zweck | Befehl |
