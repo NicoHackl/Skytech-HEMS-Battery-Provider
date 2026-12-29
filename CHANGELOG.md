@@ -13,6 +13,7 @@ Datei angefasst wurde.
 
 ### Geändert — 29.12.2026
 
+- `skytech-product.json` beschreibt das Produkt für die Überwachung durch Skytech X: Update-Entität, geprüfte Entitäten und Protokollfilter.
 - Skytech X prüft jeden Stand und schiebt grüne nach `dev/main`; nach `main` übernimmt sie nur der Repo-Besitzer. Arbeitsbranch ist `dev/dev`. Der Workflow für die Tests und `scripts/ci-fallback.sh` entfallen, HACS und hassfest prüfen weiter auf GitHub.
 
 ### Hinzugefügt — 05.11.2026
