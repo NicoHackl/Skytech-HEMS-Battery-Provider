@@ -10,8 +10,8 @@ pytest <pfad>       # gezielt eine Datei
 ruff check .              # Linting und Formatprüfung
 ```
 
-Vor jedem Push läuft die vollständige Prüfung `bash scripts/check.sh` fehlerfrei durch, und die CI
-(`.github/workflows/test.yml`) führt genau diesen Befehl aus (eiserne Regel 15) — siehe
+Vor jedem Push läuft die vollständige Prüfung `bash scripts/check.sh` fehlerfrei durch, und
+Skytech X führt genau diesen Befehl aus (eiserne Regel 15) — siehe
 [git-workflow.md](git-workflow.md). Einzelne `pytest`-Aufrufe dienen nur zum gezielten Nachstellen.
 `uv sync` ist bei einer HA-Integration nicht optional leicht:
 `custom_components/battery_bridge/__init__.py` importiert Home Assistant auf Modulebene wie jede

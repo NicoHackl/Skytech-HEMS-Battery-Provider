@@ -11,6 +11,10 @@ Datei angefasst wurde.
 
 ## Unveröffentlicht
 
+### Geändert — 29.12.2026
+
+- Skytech X prüft jeden Stand und schiebt grüne nach `dev/main`; nach `main` übernimmt sie nur der Repo-Besitzer. Arbeitsbranch ist `dev/dev`. Der Workflow für die Tests und `scripts/ci-fallback.sh` entfallen, HACS und hassfest prüfen weiter auf GitHub.
+
 ### Hinzugefügt — 05.11.2026
 
 - **Der Marstek lässt sich jetzt auch über Modbus anbinden.** Bei der Einrichtung stehen „Marstek

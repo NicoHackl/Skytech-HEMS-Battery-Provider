@@ -1,6 +1,6 @@
 # Git-Workflow
 
-> Die Grundregel — Commit und Push ausschließlich im Arbeitsbranch `agent/main`, nie direkt auf
+> Die Grundregel — Commit und Push ausschließlich im Arbeitsbranch `dev/dev`, nie direkt auf
 > `dev/main` oder `main` — steht in [`AGENTS.md`](../AGENTS.md) (eiserne Regel 1). Hier steht der
 > ausführliche Ablauf.
 
@@ -8,25 +8,47 @@
 
 | Branch | Zweck |
 |---|---|
-| `main` | Freigegebener Stand. **Kein direkter Commit** — nur über den Pull Request `dev/main` → `main`, den ausschließlich der User als Merge-Commit freigibt. |
-| `dev/main` | Geprüfter Zwischenstand. Wird nur von der CI bzw. dem [lokalen CI-Fallback](#lokaler-ci-fallback) per Fast-Forward aus `agent/main` befüllt — nie direkt committet. |
-| `agent/main` | Arbeitsbranch für KI-Agenten und laufende Entwicklung. Hier wird committet. |
-| `feature/<kurzname>` | Optional für größere, klar abgegrenzte Vorhaben |
+| `main` | Freigegebener Stand. **Kein direkter Commit** — nur der Repo-Besitzer übernimmt dorthin. |
+| `dev/main` | Mit allen Tests grün geprüfter Stand. Dorthin schiebt nur Skytech X. |
+| `dev/dev` | Arbeitsbranch für KI-Agenten und laufende Entwicklung. Hier wird committet; der Stand kann rot sein. |
 
 ```text
-agent/main ──push──▶ CI: Tests grün? ──ja──▶ dev/main ──Pull Request──▶ main
-                                             (Fast-Forward)          (Freigabe durch
-                                                                      den User, Merge-Commit)
+dev/dev ──push──▶ Skytech X: alle Tests grün? ──ja──▶ dev/main ──Freigabe──▶ main
+                                                      (automatisch)        (Repo-Besitzer)
 ```
 
-Die Richtung ist **einseitig**: von `agent/main` nach `dev/main`, nie zurück. Kein Agent merged
-nach `main`.
+## Prüfung und Freigabe
 
-> **Übergang:** Die CI-Zusammenführung `agent/main` → `dev/main` und der automatische Pull Request
-> `dev/main` → `main` sind in diesem Repo **noch nicht eingerichtet** (eigener Auftrag, siehe D-023
-> in [design-entscheidungen.md](design-entscheidungen.md)). Bis dahin wird `agent/main`
-> **manuell auf Zuruf** nach `main` gemergt, nie automatisch durch einen Agenten, und der lokale
-> CI-Fallback wird nicht verwendet.
+GitHub Actions entscheidet nichts: Die Prüfung läuft auf dem Server von Skytech X und verbraucht kein
+Kontingent.
+
+1. Push auf `dev/dev`. Skytech X bemerkt neue Stände selbst, spätestens nach 15 Minuten; sofort
+   geht es mit „Jetzt prüfen“ in Skytech X.
+2. Skytech X führt `bash scripts/check.sh` aus — dieselbe Prüfung wie lokal (eiserne Regel 15,
+   [test-strategie.md](test-strategie.md)).
+3. Grün → der Stand kommt per Fast-Forward nach `dev/main`. Rot → `dev/main` bleibt stehen, der
+   Repo-Besitzer bekommt eine Meldung, und der Fehler wird im Arbeitsbranch behoben.
+4. **Der Repo-Besitzer gibt frei:** mit „Nach main übernehmen“ in Skytech X oder mit einem Merge von
+   `dev/main` auf GitHub. Ein Agent tut das nie. Es entsteht ein **Merge-Commit** — nicht Squash, nicht
+   Rebase —, damit die Historie des zweiten Elternteils erhalten bleibt (ein Release-Job liest daraus,
+   was neu ist).
+5. Danach zieht Skytech X `dev/dev` und `dev/main` auf den Stand von `main` nach, auch wenn ein
+   Release-Job dort die Version erhöht hat. Lokale Klone holen den Stand mit `git pull --ff-only`.
+
+### Eigener Inhalt auf main
+
+Hat `main` Inhalte, die im Arbeitsbranch fehlen (Version, Changelog, Dependabot), prüft Skytech X das
+zusammengeführte Ergebnis und übernimmt es bei Grün nach `dev/dev` und `dev/main`. Bei einem
+Konflikt passiert nichts: `main` im Arbeitsbranch mergen, den Konflikt dort lösen, pushen; nie rebasen.
+Von `main` gestempelte Werte (Version) bleiben dabei, wie `main` sie hat.
+
+**Vorbeugen:** Zeilen neben Werten, die ein Release-Job ändert (z. B. Kommentare direkt über
+`version:`), im Arbeitsbranch möglichst nicht anfassen.
+
+### Workflows auf GitHub
+
+`hacs.yml` und `hassfest.yml` bleiben: Beide Prüfungen gibt es nur auf GitHub, und in öffentlichen Repos
+kosten sie nichts. Über `dev/main` entscheidet allein die Prüfung durch Skytech X.
 
 ## Commit-Format
 
@@ -50,49 +72,19 @@ Der Rumpf ist nur nötig, wenn das „warum" nicht aus der Betreffzeile hervorge
 
 ## Ablauf je Arbeitspaket
 
-1. Auf `agent/main` wechseln — existiert er weder lokal noch remote, wird er neu angelegt:
-   `git checkout agent/main 2>/dev/null || git checkout -b agent/main`
+1. Auf `dev/dev` wechseln — existiert er weder lokal noch remote, wird er neu angelegt:
+   `git checkout dev/dev 2>/dev/null || git checkout -b dev/dev`
 2. Existiert der Branch bereits, aktuellen Stand holen: `git pull --rebase`
 3. Ändern und die vollständige Prüfung `bash scripts/check.sh` (Installation, Linting, Tests) grün
    bekommen
 4. [CHANGELOG.md](../CHANGELOG.md) ergänzen
 5. Betroffene `docs/`-Dateien aktualisieren
 6. `git add` gezielt — **nie** `git add -A` ohne vorherige Prüfung von `git status`
-7. Committen und pushen auf `agent/main` — beim allerersten Push auf einen neuen Branch
-   `git push -u origin agent/main`, danach reicht `git push`
+7. Committen und pushen auf `dev/dev` — beim allerersten Push auf einen neuen Branch
+   `git push -u origin dev/dev`, danach reicht `git push`
 
 Ein Commit bildet **eine** abgeschlossene Änderung ab. Sammelcommits über mehrere unabhängige
 Themen sind nicht zulässig — sie machen ein späteres `git revert` unmöglich.
-
-## Lokaler CI-Fallback
-
-> **Übergang:** Der Fallback wird erst verwendet, wenn `dev/main` und die CI-Zusammenführung
-> eingerichtet sind (siehe Branch-Modell). Vorher würde er `dev/main` anlegen und einen Pull
-> Request öffnen, ohne dass der reguläre Ablauf existiert.
-
-Bei aufgebrauchtem Actions-Kontingent oder einer bestätigten Actions-Störung darf nach dem Commit
-und Push auf `agent/main` der lokale Fallback verwendet werden:
-
-```bash
-scripts/ci-fallback.sh --reason "Actions-Kontingent aufgebraucht"
-```
-
-Mit `--dry-run` läuft dieselbe lokale Prüfung, ohne `dev/main` oder einen Pull Request zu verändern.
-Voraussetzung sind Git, eine angemeldete GitHub CLI (`gh`), ein sauberer Arbeitsbaum und alle
-Voraussetzungen des lokalen Prüfbefehls aus der [Teststrategie](test-strategie.md).
-
-Der Fallback prüft den veröffentlichten Arbeitsstand vollständig über `scripts/check.sh`, liest
-anschließend die Remote-Stände erneut und übernimmt genau den geprüften Commit per Fast-Forward nach
-`dev/main`. Er erstellt keinen Merge-Commit und erzwingt keinen Push. Weicht die Historie ab, ändert
-sich der Arbeitsstand oder schlägt die Prüfung fehl, bricht er ab. Danach öffnet er höchstens einen
-Pull Request `dev/main` → `main` und weist ihn dem Repo-Besitzer zu; ein bestehender bekommt einen
-aktualisierten Prüfnachweis (Grund, Zeitpunkt, Prüfbefehl, Commit). Der Nachweis gilt nur für die
-lokal ausgeführten Prüfungen — die CI-Jobs `hassfest` und `HACS` werden damit nicht bestätigt. Ein
-grüner GitHub-Status wird nicht vorgetäuscht.
-
-**Reguläre Testfehler sind kein Ausfallgrund.** Fehlende lokale Werkzeuge, fehlgeschlagene Tests
-oder zusätzliche verpflichtende Prüfungen werden behoben, nicht übergangen. Der Fallback ändert keine
-Schutzregeln; den Pull Request nach `main` gibt weiterhin nur der User als Merge-Commit frei.
 
 ## Versionierung
 

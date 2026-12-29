@@ -1,7 +1,6 @@
 """Anbindung an die Vorlage (D-023): Struktur, die ohne den Vorlagen-Ordner prüfbar ist."""
 
 import json
-import os
 import re
 from pathlib import Path
 
@@ -18,14 +17,6 @@ def test_vorlage_json_has_schema_fassung_and_profiles() -> None:
     assert re.fullmatch(r"[0-9a-f]{40}", data["fassung"])
     assert data["profile"] == ["home-assistant", "python"]
     assert "ausnahmen" not in data
-
-
-def test_ci_fallback_is_executable_and_bound_to_agent_main() -> None:
-    script = ROOT / "scripts" / "ci-fallback.sh"
-    assert os.access(script, os.X_OK)
-    text = script.read_text(encoding="utf-8")
-    assert 'branch="agent/main"' in text
-    assert "{{" not in text
 
 
 def test_agents_md_has_each_block_exactly_once() -> None:
@@ -50,12 +41,11 @@ def test_project_supplements_stay_outside_blocks() -> None:
     assert "Regel 16" in section
 
 
-def test_git_workflow_documents_fallback_and_transition() -> None:
+def test_git_workflow_documents_way_to_main() -> None:
     text = _read("docs/git-workflow.md")
-    assert "\n## Lokaler CI-Fallback\n" in text
-    for branch in ("`agent/main`", "`dev/main`", "`main`"):
+    for branch in ("`dev/dev`", "`dev/main`", "`main`"):
         assert branch in text
-    assert "**Übergang:**" in text
+    assert "agent/main" not in text
 
 
 def test_readme_has_license_and_support() -> None:
@@ -65,8 +55,7 @@ def test_readme_has_license_and_support() -> None:
     assert "https://buymeacoffee.com/nicohackl" in text
 
 
-def test_ci_runs_check_script_only() -> None:
-    text = _read(".github/workflows/test.yml")
-    assert "run: bash scripts/check.sh" in text
-    assert 'python-version: "3.13"' in text
-    assert not re.search(r"uv run|uv sync", text)
+def test_github_only_runs_what_skytech_x_cannot() -> None:
+    workflows = {p.name for p in (ROOT / ".github" / "workflows").iterdir()}
+    assert workflows == {"hacs.yml", "hassfest.yml"}
+    assert not (ROOT / "scripts" / "ci-fallback.sh").exists()

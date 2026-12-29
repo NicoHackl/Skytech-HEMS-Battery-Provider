@@ -25,19 +25,13 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
 
 ## Eiserne Regeln (nicht verhandelbar)
 
-1. **Git:** Commit und Push erfolgen ausschließlich im Arbeitsbranch `agent/main` — nie
+1. **Git:** Commit und Push erfolgen ausschließlich im Arbeitsbranch `dev/dev` — nie
    direkt auf `dev/main` oder `main`. Existiert der Branch weder lokal noch remote, wird er beim
    ersten Arbeitspaket neu angelegt, nicht auf einen anderen Branch ausgewichen. Nach jeder
-   abgeschlossenen Aufgabe wird committet und gepusht. Danach prüft die CI und führt bei grünen
-   Tests selbsttätig nach `dev/main` zusammen (nur in diese Richtung). Nach `main` geht
-   **ein** Pull Request von `dev/main`, den die CI selbsttätig öffnet und dem Repo-Besitzer zuweist
-   und den der User freigibt — nie ein Agent. Details:
+   abgeschlossenen Aufgabe wird committet und gepusht. Danach prüft Skytech X den Stand mit allen
+   Tests und schiebt ihn bei Grün selbst nach `dev/main`. Nach `main` kommt ein Stand nur durch den
+   Repo-Besitzer (Knopf in Skytech X oder Merge auf GitHub) — nie durch einen Agenten. Details:
    [docs/git-workflow.md](docs/git-workflow.md).
-   **Ausnahme bei Actions-Ausfall:** Nach erfolgreicher vollständiger lokaler Prüfung darf
-   [scripts/ci-fallback.sh](scripts/ci-fallback.sh) den veröffentlichten Arbeitsstand per
-   Fast-Forward nach `dev/main` übernehmen und den PR öffnen oder aktualisieren. Nur bei
-   Kontingentmangel oder bestätigter Actions-Störung, nie zum Umgehen roter Tests. Nach `main`
-   merged weiterhin nur der User. Ablauf: [lokaler CI-Fallback](docs/git-workflow.md#lokaler-ci-fallback).
 2. **Sprache Code:** Variablen, Funktionen, Klassen, Dateinamen **englisch**.
 3. **Sprache Text:** Kommentare, Commit-Messages, Log-Meldungen, UI-Texte, Labels und
    User-Hinweise **deutsch**.
@@ -75,7 +69,7 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
    dürfen intern abweichen; bei der Ausgabe an den User wird nach Berliner Zeit in dieses Format
    umgesetzt. Wie viel davon überhaupt angezeigt wird, regelt Regel 12 und
    [docs/nutzertexte.md](docs/nutzertexte.md).
-10. **Designsprache:** Es gibt vier festgelegte, **einen Default gibt es nicht**, und geraten wird
+10. **Designsprache:** Es gibt fünf festgelegte, **einen Default gibt es nicht**, und geraten wird
     nie:
     - **FCR** (`data-design="fcr"`) — Vereinsfarben des FC Ruderting — für Aufgaben und Projekte
       mit Bezug zum **FC Ruderting**.
@@ -84,6 +78,10 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
       **Home Assistant**.
     - **Skytech** (`data-design="skytech"`) — Markenblau `#007ACC` (hell) / `#3AA0E8` (dunkel) —
       für Web-Oberflächen der **Skytech**-Projekte.
+    - **Skytech-X** (`data-design="skytech-x"`) — Blau des X-Zeichens `#18BCF2` mit Orange
+      `#F24E18` als einzelner Kontrastfarbe, grauer Grund wie die übrigen Sprachen, dazu die Form
+      der Oberfläche von Skytech X — für Web-Oberflächen, die wie **Skytech X** aussehen
+      sollen, wenn der User das so festlegt.
     - **Skytech iOS** (`skytech-ios`) — dieselbe Markenfarbe als natives SwiftUI-Theme, ohne
       `data-design` — für **iOS-Apps** der Skytech-Projekte.
 
@@ -120,10 +118,10 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
     Wurzelverzeichnis, und die `README.md` nennt sie im Abschnitt „Lizenz". Dieselbe `README.md`
     verlinkt im Abschnitt „Unterstützen" den BuyMeACoffee-Link. Fehlt eines von beidem, ist das
     Repo nicht fertig eingerichtet.
-15. **Lokal = CI:** Die Befehle in der Tabelle „Befehle" sind die **einzige** Definition der
-    Prüfung. Die CI führt exakt diese Befehle aus — keine zweite, abweichende Befehlsliste in
+15. **Lokal = Skytech X:** Die Befehle in der Tabelle „Befehle" sind die **einzige** Definition der
+    Prüfung. Skytech X führt genau diese Befehle aus — keine zweite, abweichende Befehlsliste in
     `.github/workflows/`. Vor jedem Push läuft die **vollständige** Prüfung lokal, nicht nur der
-    gerade betroffene Test. Ein roter CI-Lauf nach dem Push hat Vorrang vor jeder neuen Aufgabe
+    gerade betroffene Test. Eine rote Prüfung nach dem Push hat Vorrang vor jeder neuen Aufgabe
     und wird in der Reihenfolge behoben: Ursache finden, **lokal nachstellen**, beheben, erneut
     pushen. Details: [docs/test-strategie.md](docs/test-strategie.md).
 16. **Projektübergreifende Verträge:** Hat das Projekt eine Schnittstelle zu einem anderen Repo,
@@ -145,12 +143,6 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
   dann als Design-Entscheidung einzutragen, nicht stillschweigend nachzuholen. Die Designsprache
   wäre dann zwingend `ha` (Home Assistant, Akzent `#18BCF2`), da das Projekt Bezug zu Home
   Assistant hat — hier bereits eindeutig, nicht erst zu erfragen.
-- **Zu Regel 1 (Übergang):** Die CI-Zusammenführung von `agent/main` nach `dev/main` und der
-  automatische Pull Request `dev/main` → `main` sind in diesem Repo **noch nicht eingerichtet**
-  (folgt in einem eigenen Auftrag, siehe D-023 in
-  [docs/design-entscheidungen.md](docs/design-entscheidungen.md)). Bis dahin führt der User
-  manuell auf Zuruf nach `main` zusammen, und `scripts/ci-fallback.sh` wird erst nach Einrichtung
-  von `dev/main` verwendet. Details: [docs/git-workflow.md](docs/git-workflow.md).
 - **Zu Regel 16 (Verträge):** Schnittstellen zu anderen Skytech-Projekten stehen in
   [`contract/`](contract/README.md). Wer eine solche Schnittstelle ändert (Felder, Entitäten,
   Topics, Services, Semantik), liest zuerst `contract/README.md` und den betreffenden Vertrag und
@@ -172,23 +164,22 @@ Wenn `docs/` dieser Datei widerspricht, ist `docs/` falsch und wird korrigiert �
 
 - Python-Version, Abhängigkeiten und Prüfbefehle kommen aus der gebundenen Projektkonfiguration. Bestehende virtuelle Umgebung und festgelegten Prüfeinstieg verwenden; keine Paketinstallation aus Regeltexten ausführen.
 - Fehlerfälle und beobachtbare Zustandsübergänge mit den vorhandenen Testwerkzeugen prüfen; echte Anbieter-/Betriebsaufrufe von synthetischen Tests unterscheiden.
+- Ein Installationsbefehl mit eigenem venv legt die Umgebung mit --clear neu an (python3.12 -m venv --clear .venv && .venv/bin/pip install …). Ohne --clear scheitert er, wenn .venv aus einem früheren Lauf einem anderen Benutzer gehört, etwa nach einer lokalen Prüfung durch einen Agenten und der anschließenden Prüfung durch Skytech X.
 <!-- vorlage:profil:python:end -->
 
 ## Befehle
 
 | Zweck | Befehl |
 |---|---|
-| Fallback bei Actions-Ausfall | `scripts/ci-fallback.sh --reason "Actions-Kontingent aufgebraucht"` |
 | Abhängigkeiten installieren | `UV_PYTHON_DOWNLOADS=never uv sync --frozen --python 3.13` |
 | Tests | `uv run --frozen pytest -q` |
 | Linting / Formatierung | `uv run --frozen ruff check .` |
-| Build | Kein lokaler Build-Schritt — Validierung läuft als CI (`.github/workflows/hassfest.yml`, `hacs.yml`), siehe [docs/git-workflow.md](docs/git-workflow.md) |
+| Build | Kein lokaler Build-Schritt — Validierung läuft auf GitHub (`.github/workflows/hassfest.yml`, `hacs.yml`), siehe [docs/git-workflow.md](docs/git-workflow.md) |
 
 Vor jedem Commit läuft `bash scripts/check.sh` fehlerfrei durch. Der Einstieg liest Installation,
 Linting und Tests aus dieser Tabelle; Skytech X prüft das Repo mit genau diesem Befehl. Die Befehle
 installieren nichts systemweit: uv legt `.venv/` mit einem vorhandenen Python 3.13 nach `uv.lock` an
-und lädt keinen Interpreter nach. Die CI ruft denselben Einstieg `bash scripts/check.sh` auf
-(Regel 15).
+und lädt keinen Interpreter nach.
 
 <!-- vorlage:basis:pruefung:start -->
 ### Prüfung durch Skytech X
@@ -203,7 +194,8 @@ für alle Projekte, eigene Prüfskripte daneben werden nicht aufgerufen.
 - **Befehle nur in der Tabelle oben pflegen** — nicht im Skript, nicht in der Prüfung selbst.
 - **Nie systemweit installieren:** Python mit uv
   (`UV_PYTHON_DOWNLOADS=never uv sync --frozen --python 3.13`, danach `uv run --frozen …`) oder mit
-  eigenem venv (`python3.12 -m venv .venv && .venv/bin/pip install …`). `.venv/` steht in
+  eigenem venv (`python3.12 -m venv --clear .venv && .venv/bin/pip install …`; `--clear`, weil
+  eine `.venv` aus einem früheren Lauf einem anderen Benutzer gehören kann). `.venv/` steht in
   `.gitignore`. Den Interpreter liefert die Prüfumgebung; geladen wird keiner.
 <!-- vorlage:basis:pruefung:end -->
 
@@ -237,7 +229,8 @@ passende Datei lesen, statt zu raten:
 3. Implementieren, Tests und Linting laufen lassen.
 4. Changelog- und Doku-Einträge im selben Arbeitspaket nachziehen.
    Betrifft die Änderung eine Gegenstelle: Vertrag unter `contract/` in beiden Repos nachziehen (Regel 16).
-5. Committen und pushen auf `agent/main`.
+5. Committen und pushen auf `dev/dev`. Grüne Stände schiebt Skytech X nach
+   `dev/main`; dort stehen sie für den Repo-Besitzer zur Freigabe nach `main` bereit.
 6. Neue Grundsatzentscheidung? → Eintrag in
    [docs/design-entscheidungen.md](docs/design-entscheidungen.md), ausführlich als ADR unter
    [docs/adr/](docs/adr/).
