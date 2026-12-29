@@ -1,0 +1,17 @@
+{
+  "vertrag": 1,
+  "name": "skytech-hems-battery-provider",
+  "typ": "hacs",
+  "repo": "NicoHackl/Skytech-HEMS-Battery-Provider",
+  "update": {
+    "art": "ha",
+    "entity": "update.battery_bridge_update"
+  },
+  "ha": {
+    "entitaeten": [
+      "sensor.e3dc_speicher_ladezustand",
+      "sensor.acspeicher1_ladezustand"
+    ],
+    "logFilter": "battery_bridge"
+  }
+}
